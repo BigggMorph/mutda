@@ -32,14 +32,15 @@ fi
 
 cat <<'NEXT'
 
-✅ 설치 완료. 다음 단계:
-  1) .env.local 에 Supabase 값 입력
-       SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY  (웹 런타임)
-       SUPABASE_DB_URL                          (마이그레이션/인제스트 — 직접 연결이 안 되면 IPv4 풀러 URL)
-     LLM 은 기본 cli(=claude -p, 키 불필요). API 를 쓰려면 LLM_BACKEND=api + ANTHROPIC_API_KEY.
-  2) pnpm db:migrate     # 스키마 생성 (psql 불필요)
-  3) pnpm ingest         # 페르소나 3만명 적재 (최초 1회 · 데이터셋 ~1.8GB 다운로드)
+✅ 설치 완료.
+
+기본 설정은 "로컬 SQLite + claude -p" 라 외부 서비스 없이 바로 됩니다 (claude 설치 시):
+  pnpm ingest            # 페르소나 3만명 적재 (최초 1회 · 데이터셋 ~1.8GB)
                          # 빠른 체험:  SAMPLE_N=5000 pnpm ingest
                          # 다운로드가 자꾸 끊기면:  HF_HUB_DISABLE_XET=1 pnpm ingest
-  4) pnpm dev            # http://localhost:3000
+  pnpm dev               # http://localhost:3000
+
+Supabase/Anthropic API 를 쓰려면 .env.local 에서:
+  - DB:  DB_BACKEND=supabase + SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_DB_URL,  그 뒤 `pnpm db:migrate`
+  - LLM: LLM_BACKEND=api + ANTHROPIC_API_KEY
 NEXT

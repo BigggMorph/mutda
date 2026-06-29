@@ -49,3 +49,7 @@ __pycache__/
 
 # demo 산출물(생성물, 커밋 제외)
 /demo_report.html
+
+# 로컬 SQLite DB (DB_BACKEND=sqlite)
+/mutda.db
+/mutda.db-*
