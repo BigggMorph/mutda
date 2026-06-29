@@ -1,7 +1,9 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Question } from '@/lib/survey/types'
+import { parseNdjson, type RunPhase } from '@/lib/runner/events'
+import RunProgress from './RunProgress'
 
 interface DraftQuestion { type: Question['type']; text: string; options?: string }
 export interface BuilderState {
@@ -82,6 +84,10 @@ export default function SurveyBuilder() {
     ageMin: 50, ageMax: 69, sex: '', questions: [{ type: 'likert', text: '', options: '' }],
   })
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<{ phase: RunPhase; done?: number; total?: number }>({ phase: 'sampling' })
+  const [elapsedMs, setElapsedMs] = useState(0)
+  const startedAt = useRef(0)
+  const abortRef = useRef<AbortController | null>(null)
   const set = (p: Partial<BuilderState>) => setState(s => ({ ...s, ...p }))
   const setQ = (i: number, p: Partial<DraftQuestion>) =>
     setState(s => ({ ...s, questions: s.questions.map((q, j) => (j === i ? { ...q, ...p } : q)) }))
@@ -89,19 +95,57 @@ export default function SurveyBuilder() {
   const { text: summaryText, ageError } = summarize(state)
   const activePreset = AGE_PRESETS.findIndex(p => p.min === state.ageMin && p.max === state.ageMax)
 
+  // 실행 중 경과 시간 갱신
+  useEffect(() => {
+    if (!busy) return
+    const id = setInterval(() => setElapsedMs(Date.now() - startedAt.current), 250)
+    return () => clearInterval(id)
+  }, [busy])
+
   async function submit() {
+    const ac = new AbortController()
+    abortRef.current = ac
+    startedAt.current = Date.now()
+    setElapsedMs(0)
+    setProgress({ phase: 'sampling' })
     setBusy(true)
     try {
       const res = await fetch('/api/runs', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(buildSurveyPayload(state)),
+        body: JSON.stringify(buildSurveyPayload(state)), signal: ac.signal,
       })
-      const json = await res.json()
-      if (json.runId) router.push(`/runs/${json.runId}`)
-      else alert(json.error ?? '실행 실패')
-    } finally {
+      if (!res.body) throw new Error('스트리밍 응답을 받지 못했습니다')
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const { events, rest } = parseNdjson(buffer)
+        buffer = rest
+        for (const e of events) {
+          if (e.type === 'progress') setProgress({ phase: e.phase, done: e.done, total: e.total })
+          else if (e.type === 'done') { router.push(`/runs/${e.runId}`); return }
+          else if (e.type === 'error') { alert(e.message ?? '실행 실패'); setBusy(false); return }
+        }
+      }
+      setBusy(false) // done 이벤트 없이 스트림이 끝난 경우
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') { setBusy(false); return } // 사용자가 취소
+      alert('실행 실패: ' + (err instanceof Error ? err.message : ''))
       setBusy(false)
     }
+  }
+
+  function cancel() {
+    abortRef.current?.abort()
+    setBusy(false)
+  }
+
+  if (busy) {
+    return <RunProgress phase={progress.phase} done={progress.done} total={progress.total}
+      elapsedMs={elapsedMs} title={state.title} onCancel={cancel} />
   }
 
   const fieldCls = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400'
