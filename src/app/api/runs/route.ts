@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createLlmClient, withRetry } from '@/lib/llm/client'
 import { orchestrateRun } from '@/lib/runner/orchestrate'
 import { getStore } from '@/lib/db/store'
@@ -7,6 +7,16 @@ import type { RunEvent } from '@/lib/runner/events'
 
 export const maxDuration = 300
 export const dynamic = 'force-dynamic'
+
+// 조사 히스토리 목록. ?trash=1 휴지통, ?limit=N
+export async function GET(req: NextRequest) {
+  const sp = new URL(req.url).searchParams
+  const trashOnly = sp.get('trash') === '1'
+  const limitParam = sp.get('limit')
+  const limit = limitParam ? Math.min(Math.max(1, Number(limitParam) || 0), 500) : undefined
+  const runs = await getStore().listRuns({ trashOnly, limit })
+  return NextResponse.json(runs)
+}
 
 // 진행률을 NDJSON(application/x-ndjson)으로 스트리밍한다.
 // 한 줄 = 한 RunEvent: {type:'progress',phase,done?,total?} | {type:'done',runId} | {type:'error',message}
