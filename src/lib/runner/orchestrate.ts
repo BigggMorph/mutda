@@ -1,7 +1,7 @@
 import type { LlmClient } from '../llm/client'
 import type { Survey, PersonaResponse } from '../survey/types'
 import type { SegmentFilter } from '../personas/types'
-import { samplePersonas } from '../personas/repository'
+import type { DataStore } from '../db/store'
 import { runSurvey } from './runner'
 import { computeDistribution } from '../insights/distribution'
 import { synthesizeInsights, type Insights } from '../insights/synthesize'
@@ -9,7 +9,7 @@ import { synthesizeInsights, type Insights } from '../insights/synthesize'
 export type RunPhase = 'sampling' | 'surveying' | 'synthesizing' | 'saving'
 
 export interface OrchestrateArgs {
-  db: any; llm: LlmClient; survey: Survey; filter: SegmentFilter
+  store: DataStore; llm: LlmClient; survey: Survey; filter: SegmentFilter
   personaCount: number; model?: string
   onProgress?: (done: number, total: number) => void
   onPhase?: (phase: RunPhase) => void
@@ -21,7 +21,7 @@ export async function orchestrateRun(args: OrchestrateArgs): Promise<{
   insights: Insights
 }> {
   args.onPhase?.('sampling')
-  const personas = await samplePersonas(args.db, args.filter, args.personaCount)
+  const personas = await args.store.samplePersonas(args.filter, args.personaCount)
   args.onPhase?.('surveying')
   const responses = await runSurvey(personas, args.survey, args.llm, {
     concurrency: 8, model: args.model, onProgress: args.onProgress,

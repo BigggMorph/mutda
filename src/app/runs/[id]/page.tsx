@@ -1,12 +1,11 @@
 import Report from '@/app/components/Report'
-import { serverClient } from '@/lib/supabase/server'
-import { loadReportData } from '@/lib/insights/report'
+import { getStore } from '@/lib/db/store'
 
 export const dynamic = 'force-dynamic'
 
 export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const data = await loadReportData(serverClient(), id)
+  const data = await getStore().loadReport(id)
   if (!data) return <div className="p-6">리포트를 찾을 수 없습니다.</div>
   return <Report data={data} />
 }

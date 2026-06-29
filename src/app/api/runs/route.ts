@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
-import { serverClient } from '@/lib/supabase/server'
 import { createLlmClient, withRetry } from '@/lib/llm/client'
 import { orchestrateRun } from '@/lib/runner/orchestrate'
+import { getStore } from '@/lib/db/store'
 import { MODELS, type ModelKey } from '@/lib/llm/models'
 import type { RunEvent } from '@/lib/runner/events'
 
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest) {
   const body = await req.json()
   const { survey, filter, personaCount = 50, modelKey = 'default' } = body
-  const db = serverClient()
+  const store = getStore()
   const model = MODELS[(modelKey as ModelKey) in MODELS ? (modelKey as ModelKey) : 'default']
   const llm = withRetry(createLlmClient(), 2)
   const encoder = new TextEncoder()
@@ -25,26 +25,19 @@ export async function POST(req: NextRequest) {
       }
       try {
         const { responses, distributions, insights } = await orchestrateRun({
-          db, llm, survey, filter, personaCount: Math.min(personaCount, 200), model,
+          store, llm, survey, filter, personaCount: Math.min(personaCount, 200), model,
           onPhase: phase => send({ type: 'progress', phase }),
           onProgress: (done, total) => send({ type: 'progress', phase: 'surveying', done, total }),
         })
 
         send({ type: 'progress', phase: 'saving' })
-        const { data: run, error } = await db.from('runs').insert({
-          title: survey.title, hypothesis: survey.hypothesis, product_context: survey.productContext,
-          model, segment: filter, questions: survey.questions, persona_count: responses.length, status: 'done',
-        }).select('id').single()
-        if (error) { send({ type: 'error', message: error.message }); controller.close(); return }
-
-        await db.from('responses').insert(responses.map(r => ({
-          run_id: run.id, persona_id: r.personaId, answers: r.answers, raw_text: r.rawText, status: r.status,
-        })))
-        await db.from('run_insights').insert({
-          run_id: run.id, distributions, themes: insights.themes,
-          quotes: insights.quotes, counterarguments: insights.counterarguments,
+        const runId = await store.createRun({
+          title: survey.title, hypothesis: survey.hypothesis, productContext: survey.productContext,
+          model, segment: filter, questions: survey.questions, personaCount: responses.length, status: 'done',
         })
-        send({ type: 'done', runId: run.id })
+        await store.saveResponses(runId, responses)
+        await store.saveInsights(runId, distributions, insights)
+        send({ type: 'done', runId })
       } catch (e) {
         send({ type: 'error', message: e instanceof Error ? e.message : '실행 실패' })
       } finally {
