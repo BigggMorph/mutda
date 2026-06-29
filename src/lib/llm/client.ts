@@ -65,7 +65,7 @@ export class ClaudeCliClient implements LlmClient {
   }
 }
 
-export function chooseBackend(env: { LLM_BACKEND?: string; ANTHROPIC_API_KEY?: string }): 'cli' | 'api' {
+export function chooseBackend(env: Record<string, string | undefined>): 'cli' | 'api' {
   if (env.LLM_BACKEND === 'cli' || env.LLM_BACKEND === 'api') return env.LLM_BACKEND
   return env.ANTHROPIC_API_KEY ? 'api' : 'cli'
 }
