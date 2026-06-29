@@ -13,6 +13,7 @@ export default function Report({ data }: { data: ReportData & Insights }) {
   const qById = (id: string) => data.run.questions.find(q => q.id === id)
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-8">
+      <a href="/runs" className="inline-block text-sm text-gray-500 hover:text-slate-900">← 히스토리</a>
       <header>
         <h1 className="text-2xl font-bold">{data.run.title}</h1>
         <p className="text-gray-600">가설: {data.run.hypothesis}</p>

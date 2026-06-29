@@ -157,7 +157,10 @@ export default function SurveyBuilder() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-2xl mx-auto px-6 py-10 space-y-7">
         <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Mutda<span className="text-slate-400 font-normal"> — 새 서베이</span></h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Mutda<span className="text-slate-400 font-normal"> — 새 서베이</span></h1>
+            <a href="/runs" className="shrink-0 pt-1 text-sm text-slate-600 hover:text-slate-900">조사 히스토리 →</a>
+          </div>
           <p className="text-sm text-gray-500">합성 페르소나 패널에게 누구에게 무엇을 물을지 정하고 실행하세요.</p>
         </header>
 
