@@ -11,6 +11,11 @@ function fakeStore(personas: Persona[]): DataStore {
     saveResponses: async () => {},
     saveInsights: async () => {},
     loadReport: async () => null,
+    listRuns: async () => [],
+    renameRun: async () => {},
+    softDeleteRun: async () => {},
+    restoreRun: async () => {},
+    deleteRunPermanently: async () => {},
   }
 }
 

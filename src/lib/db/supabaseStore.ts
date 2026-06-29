@@ -1,6 +1,6 @@
 import { serverClient } from '../supabase/server'
 import { samplePersonas as sampleViaSupabase } from '../personas/repository'
-import type { DataStore, RunInput, ReportData, Distributions } from './store'
+import type { DataStore, RunInput, ReportData, Distributions, RunSummary, ListRunsOptions } from './store'
 import type { Persona, SegmentFilter } from '../personas/types'
 import type { PersonaResponse } from '../survey/types'
 import type { Insights } from '../insights/synthesize'
@@ -48,5 +48,41 @@ export class SupabaseStore implements DataStore {
       quotes: ins?.quotes ?? [], counterarguments: ins?.counterarguments ?? [],
       validCount: validCount ?? 0, totalCount: totalCount ?? 0,
     }
+  }
+
+  async listRuns(opts: ListRunsOptions = {}): Promise<RunSummary[]> {
+    let q = this.db.from('runs')
+      .select('id,title,hypothesis,persona_count,status,created_at,deleted_at')
+      .order('created_at', { ascending: false })
+      .limit(opts.limit ?? 200)
+    q = opts.trashOnly ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null)
+    const { data, error } = await q
+    if (error) throw new Error(error.message)
+    return (data ?? []).map((r: Record<string, unknown>) => ({
+      id: r.id as string, title: r.title as string, hypothesis: r.hypothesis as string,
+      personaCount: r.persona_count as number, status: r.status as string,
+      createdAt: r.created_at as string, deletedAt: (r.deleted_at as string) ?? null,
+    }))
+  }
+
+  async renameRun(id: string, title: string): Promise<void> {
+    const { error } = await this.db.from('runs').update({ title }).eq('id', id)
+    if (error) throw new Error(error.message)
+  }
+
+  async softDeleteRun(id: string): Promise<void> {
+    const { error } = await this.db.from('runs').update({ deleted_at: new Date().toISOString() }).eq('id', id)
+    if (error) throw new Error(error.message)
+  }
+
+  async restoreRun(id: string): Promise<void> {
+    const { error } = await this.db.from('runs').update({ deleted_at: null }).eq('id', id)
+    if (error) throw new Error(error.message)
+  }
+
+  async deleteRunPermanently(id: string): Promise<void> {
+    // responses / run_insights 는 on delete cascade 로 자동 정리
+    const { error } = await this.db.from('runs').delete().eq('id', id)
+    if (error) throw new Error(error.message)
   }
 }

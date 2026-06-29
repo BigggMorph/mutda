@@ -65,3 +65,36 @@ describe('SqliteStore round-trip', () => {
     expect(await seededStore().loadReport('nope')).toBeNull()
   })
 })
+
+describe('SqliteStore history (list/rename/trash)', () => {
+  async function withTwoRuns() {
+    const store = seededStore()
+    const a = await store.createRun({ title: 'A조사', hypothesis: 'h1', productContext: 'c', model: 'm', segment: {}, questions: [], personaCount: 1, status: 'done' })
+    const b = await store.createRun({ title: 'B조사', hypothesis: 'h2', productContext: 'c', model: 'm', segment: {}, questions: [], personaCount: 2, status: 'done' })
+    return { store, a, b }
+  }
+
+  it('lists non-deleted newest-first, renames, and round-trips trash', async () => {
+    const { store, a, b } = await withTwoRuns()
+
+    let list = await store.listRuns()
+    expect(list.map(r => r.id)).toContain(a)
+    expect(list.map(r => r.id)).toContain(b)
+    expect(list.every(r => r.deletedAt === null)).toBe(true)
+
+    await store.renameRun(a, 'A조사(수정)')
+    expect((await store.listRuns()).find(r => r.id === a)!.title).toBe('A조사(수정)')
+
+    await store.softDeleteRun(a)
+    expect((await store.listRuns()).map(r => r.id)).not.toContain(a)            // 일반 목록서 제외
+    expect((await store.listRuns({ trashOnly: true })).map(r => r.id)).toContain(a) // 휴지통에 등장
+
+    await store.restoreRun(a)
+    expect((await store.listRuns()).map(r => r.id)).toContain(a)                 // 복원
+
+    await store.saveResponses(a, [{ personaId: 'p1', answers: { q1: 4 }, rawText: '', status: 'ok' }])
+    await store.deleteRunPermanently(a)
+    expect(await store.loadReport(a)).toBeNull()                                 // 영구삭제
+    expect((await store.listRuns()).map(r => r.id)).not.toContain(a)
+  })
+})

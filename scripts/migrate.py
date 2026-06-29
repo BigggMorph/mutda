@@ -26,12 +26,8 @@ def main() -> None:
     conn.autocommit = True
     cur = conn.cursor()
 
-    cur.execute("select to_regclass('public.personas')")
-    if cur.fetchone()[0] is not None:
-        print("마이그레이션이 이미 적용되어 있습니다 (personas 테이블 존재). 건너뜁니다.")
-        conn.close()
-        return
-
+    # 모든 마이그레이션은 멱등(create ... if not exists / add column if not exists)이라
+    # 순서대로 매번 실행해도 안전하다. 이렇게 해야 새 마이그레이션(0002+)이 기존 DB에도 적용된다.
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = sorted(glob.glob(os.path.join(root, "supabase", "migrations", "*.sql")))
     if not files:

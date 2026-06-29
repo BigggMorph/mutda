@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { sampleFromRows } from '../personas/repository'
-import type { DataStore, RunInput, ReportData, Distributions } from './store'
+import type { DataStore, RunInput, ReportData, Distributions, RunSummary, ListRunsOptions } from './store'
 import type { Persona, SegmentFilter } from '../personas/types'
 import type { PersonaResponse } from '../survey/types'
 import type { Insights } from '../insights/synthesize'
@@ -19,7 +19,7 @@ create table if not exists runs (
   id text primary key, title text not null, hypothesis text not null default '',
   product_context text not null default '', model text not null, segment text not null,
   questions text not null, persona_count integer not null, status text not null default 'running',
-  created_at text not null
+  created_at text not null, deleted_at text
 );
 create table if not exists responses (
   id text primary key, run_id text not null, persona_id text not null,
@@ -42,6 +42,12 @@ export class SqliteStore implements DataStore {
   constructor(path = process.env.SQLITE_PATH || 'mutda.db') {
     this.db = new DatabaseSync(path)
     this.db.exec(SQLITE_SCHEMA)
+    this.ensureColumn('runs', 'deleted_at', 'text')   // 기존 로컬 DB 대비 방어적 마이그레이션
+  }
+
+  private ensureColumn(table: string, col: string, type: string) {
+    const cols = this.db.prepare(`pragma table_info(${table})`).all() as { name: string }[]
+    if (!cols.some(c => c.name === col)) this.db.exec(`alter table ${table} add column ${col} ${type}`)
   }
 
   async samplePersonas(filter: SegmentFilter, n: number, seed = 42): Promise<Persona[]> {
@@ -103,5 +109,37 @@ export class SqliteStore implements DataStore {
       counterarguments: ins ? JSON.parse(ins.counterarguments) : [],
       validCount: valid?.c ?? 0, totalCount: total?.c ?? 0,
     }
+  }
+
+  async listRuns(opts: ListRunsOptions = {}): Promise<RunSummary[]> {
+    const cond = opts.trashOnly ? 'deleted_at is not null' : 'deleted_at is null'
+    const rows = this.db.prepare(
+      `select id, title, hypothesis, persona_count, status, created_at, deleted_at
+       from runs where ${cond} order by created_at desc limit ?`
+    ).all(opts.limit ?? 200) as Record<string, unknown>[]
+    return rows.map(r => ({
+      id: r.id as string, title: r.title as string, hypothesis: r.hypothesis as string,
+      personaCount: r.persona_count as number, status: r.status as string,
+      createdAt: r.created_at as string, deletedAt: (r.deleted_at as string) ?? null,
+    }))
+  }
+
+  async renameRun(id: string, title: string): Promise<void> {
+    this.db.prepare('update runs set title = ? where id = ?').run(title, id)
+  }
+
+  async softDeleteRun(id: string): Promise<void> {
+    this.db.prepare('update runs set deleted_at = ? where id = ?').run(nowIso(), id)
+  }
+
+  async restoreRun(id: string): Promise<void> {
+    this.db.prepare('update runs set deleted_at = null where id = ?').run(id)
+  }
+
+  async deleteRunPermanently(id: string): Promise<void> {
+    // SQLite엔 FK cascade가 없으므로 수동으로 자식부터 삭제
+    this.db.prepare('delete from run_insights where run_id = ?').run(id)
+    this.db.prepare('delete from responses where run_id = ?').run(id)
+    this.db.prepare('delete from runs where id = ?').run(id)
   }
 }
