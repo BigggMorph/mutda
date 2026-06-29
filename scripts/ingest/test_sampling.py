@@ -1,5 +1,6 @@
 import pandas as pd
 from sampling import stratified_sample
+from ingest import build_persona_full
 
 def _df():
     # province A: 80행, B: 20행 (비율 4:1)
@@ -22,3 +23,14 @@ def test_is_deterministic_with_seed():
     a = stratified_sample(_df(), ["province"], n=10, seed=7)
     b = stratified_sample(_df(), ["province"], n=10, seed=7)
     assert a.reset_index(drop=True).equals(b.reset_index(drop=True))
+
+def test_build_persona_full_concatenates_nonempty():
+    row = {
+        "professional_persona": "직업 서술",
+        "family_persona": "가족 서술",
+        "arts_persona": "",
+        "cultural_background": "문화 배경",
+    }
+    out = build_persona_full(row)
+    assert "직업 서술" in out and "가족 서술" in out and "문화 배경" in out
+    assert out.count("\n\n") >= 2  # 빈 필드는 제외되어 구분자 누적 없음
