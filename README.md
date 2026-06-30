@@ -2,9 +2,7 @@
 
 합성 페르소나 패널에게 설문을 돌려 **분포 · 테마 · 대표 인용 · 반론**을 묶은 리포트를 만드는 로컬 우선 리서치 도구입니다.
 
-NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)로 돌립니다. 그래서 API 키나 외부 DB 없이도 클론하면 바로 로컬에서 돌아갑니다.
-
-> 합성 데이터입니다. 방향을 잡는 용도이지 절대수치로 믿을 것은 아닙니다.
+NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)을 사용합니다.
 
 ![Mutda 리포트 예시](docs/report.png)
 
@@ -25,7 +23,7 @@ pnpm dev       # http://localhost:3000
 ```
 
 기본값이 **로컬 SQLite + `claude -p`** 라서 계정도 API 키도 필요 없습니다.
-처음 적재할 때는 데이터셋(약 1.8GB)을 내려받느라 몇 분 걸립니다. 가볍게 살펴보려면 `SAMPLE_N=5000 pnpm ingest`를 쓰면 됩니다.
+처음 데이터를 적재할 때 데이터셋(약 1.8GB) 다운로드에 몇 분정도 시간이 소요됩니다. 가볍게 살펴보려면 `SAMPLE_N=5000 pnpm ingest`를 쓰면 됩니다.
 
 ## 사용 방법
 
