@@ -1,14 +1,14 @@
 # Mutda (묻다)
 
-합성 페르소나 패널에게 설문을 돌려 **분포 · 테마 · 대표 인용 · 반론**을 묶은 리포트를 만드는 로컬 우선 리서치 도구입니다.
+합성 페르소나 패널을 대상으로 설문을 실행해 **분포 · 테마 · 대표 인용 · 반론**을 묶은 리포트를 만드는 로컬 우선 리서치 도구입니다.
 
-NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)을 사용합니다.
+NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)를 사용합니다.
 
 ![Mutda 리포트 예시](docs/report.png)
 
 ## 배경
 
-고객 인터뷰는 가장 확실한 검증 수단이지만 비싸고 느립니다. 그래서 많은 초기 제품이 검증을 건너뜁니다. Mutda는 진짜 사람을 만나기 전에 가설을 다듬고 인터뷰 질문을 점검하면서, 놓친 반론을 미리 긁어내는 보조 도구입니다. 인터뷰를 대체하지는 않습니다.
+고객 인터뷰는 가장 확실한 검증 수단이지만 비싸고 느립니다. 그래서 많은 초기 제품이 검증을 건너뜁니다. Mutda는 실제 고객을 만나기 전에 가설을 다듬고 인터뷰 질문을 점검하면서, 놓친 반론을 미리 찾아내는 보조 도구입니다. 인터뷰를 대체하지는 않습니다.
 
 ## 빠른 시작
 
@@ -34,7 +34,7 @@ pnpm dev       # http://localhost:3000
 
 ## 동작 방식
 
-페르소나 한 명당 LLM을 한 번 호출합니다. 그 사람의 서술을 시스템 프롬프트에 넣어 1인칭으로 답하게 한 뒤, 객관식은 정해진 형식으로 강제 파싱합니다. 8개씩 동시에 돌리는데, 일부가 실패해도 멈추지 않고 "유효 응답 N/M"으로 표시합니다. 객관식 분포는 로컬에서 집계하고, 주관식 답변은 LLM 한 번으로 테마와 인용, 반론을 묶습니다.
+페르소나 한 명당 LLM을 한 번 호출합니다. 그 사람의 서술을 시스템 프롬프트에 넣어 1인칭으로 답하게 한 뒤, 객관식은 정해진 형식으로 강제 파싱합니다. 8개씩 동시에 실행하는데, 일부가 실패해도 멈추지 않고 "유효 응답 N/M"으로 표시합니다. 객관식 분포는 로컬에서 집계하고, 주관식 답변은 LLM 한 번으로 테마와 인용, 반론을 묶습니다.
 
 ## 설정
 
@@ -54,7 +54,7 @@ pnpm test      # 단위 테스트 (Vitest)
 pnpm build     # 프로덕션 빌드
 ```
 
-인제스트(파이썬) 테스트는 `cd scripts/ingest && ../../.venv/bin/python -m pytest`로 돌립니다.
+인제스트(파이썬) 테스트는 `cd scripts/ingest && ../../.venv/bin/python -m pytest`로 실행합니다.
 
 ## 배포
 
