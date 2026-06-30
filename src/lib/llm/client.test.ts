@@ -1,5 +1,24 @@
 import { describe, it, expect, vi } from 'vitest'
-import { withRetry, parseCliResult, chooseBackend, type LlmClient } from './client'
+import { withRetry, parseCliResult, chooseBackend, resolveCliBin, type LlmClient } from './client'
+
+// 회귀: .env 의 `CLAUDE_CLI_PATH=` (빈 문자열)이 spawn('')으로 전건 실패하던 버그
+describe('resolveCliBin', () => {
+  it('빈 문자열(.env `CLAUDE_CLI_PATH=`)은 미설정으로 보고 claude로 폴백', () => {
+    expect(resolveCliBin(undefined, { CLAUDE_CLI_PATH: '' })).toBe('claude')
+  })
+  it('공백만 있어도 claude로 폴백', () => {
+    expect(resolveCliBin(undefined, { CLAUDE_CLI_PATH: '   ' })).toBe('claude')
+  })
+  it('미설정이면 claude로 폴백', () => {
+    expect(resolveCliBin(undefined, {})).toBe('claude')
+  })
+  it('실제 경로가 있으면 그 경로를 쓴다', () => {
+    expect(resolveCliBin(undefined, { CLAUDE_CLI_PATH: '/opt/homebrew/bin/claude' })).toBe('/opt/homebrew/bin/claude')
+  })
+  it('명시적 bin 옵션이 최우선', () => {
+    expect(resolveCliBin('/custom/claude', { CLAUDE_CLI_PATH: '/env/claude' })).toBe('/custom/claude')
+  })
+})
 
 describe('withRetry', () => {
   it('retries on failure then succeeds', async () => {

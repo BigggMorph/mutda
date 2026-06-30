@@ -38,10 +38,16 @@ export function parseCliResult(stdout: string): string {
   }
 }
 
+// claude 실행파일 경로 결정. 빈 문자열/공백(.env 의 `CLAUDE_CLI_PATH=`)도 '미설정'으로 보고
+// 기본 'claude'로 폴백한다 — ?? 는 빈 문자열을 통과시켜 spawn('')으로 전건 실패하던 버그를 막는다.
+export function resolveCliBin(bin: string | undefined, env: Record<string, string | undefined> = process.env): string {
+  return bin?.trim() || env.CLAUDE_CLI_PATH?.trim() || 'claude'
+}
+
 export class ClaudeCliClient implements LlmClient {
   private bin: string
   constructor(opts: { bin?: string } = {}) {
-    this.bin = opts.bin ?? process.env.CLAUDE_CLI_PATH ?? 'claude'
+    this.bin = resolveCliBin(opts.bin)
   }
   // temperature는 CLI가 노출하지 않아 무시된다(다양성은 페르소나 서술로 확보).
   complete({ system, user, model = MODELS.default }: {
