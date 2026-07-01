@@ -101,7 +101,7 @@ export class SqliteStore implements DataStore {
     return {
       run: {
         id: run.id as string, title: run.title as string, hypothesis: run.hypothesis as string,
-        questions: JSON.parse(run.questions as string),
+        model: run.model as string, questions: JSON.parse(run.questions as string),
       },
       distributions: ins ? JSON.parse(ins.distributions) : {},
       themes: ins ? JSON.parse(ins.themes) : [],
@@ -114,12 +114,12 @@ export class SqliteStore implements DataStore {
   async listRuns(opts: ListRunsOptions = {}): Promise<RunSummary[]> {
     const cond = opts.trashOnly ? 'deleted_at is not null' : 'deleted_at is null'
     const rows = this.db.prepare(
-      `select id, title, hypothesis, persona_count, status, created_at, deleted_at
+      `select id, title, hypothesis, model, persona_count, status, created_at, deleted_at
        from runs where ${cond} order by created_at desc limit ?`
     ).all(opts.limit ?? 200) as Record<string, unknown>[]
     return rows.map(r => ({
       id: r.id as string, title: r.title as string, hypothesis: r.hypothesis as string,
-      personaCount: r.persona_count as number, status: r.status as string,
+      model: r.model as string, personaCount: r.persona_count as number, status: r.status as string,
       createdAt: r.created_at as string, deletedAt: (r.deleted_at as string) ?? null,
     }))
   }

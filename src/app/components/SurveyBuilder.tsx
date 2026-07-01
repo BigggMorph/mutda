@@ -3,13 +3,14 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Question } from '@/lib/survey/types'
 import { parseNdjson, type RunPhase } from '@/lib/runner/events'
+import { MODEL_OPTIONS, type ModelKey } from '@/lib/llm/models'
 import RunProgress from './RunProgress'
 
 interface DraftQuestion { type: Question['type']; text: string; options?: string }
 export interface BuilderState {
   title: string; hypothesis: string; productContext: string
   ageMin?: number; ageMax?: number; sex?: string; provinces?: string[]
-  personaCount: number; modelKey: string; questions: DraftQuestion[]
+  personaCount: number; modelKey: ModelKey; questions: DraftQuestion[]
 }
 
 // ── 페르소나 풀/서베이 한계 (한 곳에서 관리)
@@ -297,6 +298,18 @@ export default function SurveyBuilder() {
             + 문항 추가
           </button>
         </fieldset>
+
+        {/* 실행 옵션 */}
+        <div>
+          <label htmlFor="f-model" className={labelCls}>실행 모델</label>
+          <select id="f-model" aria-describedby="f-model-help" className={`${fieldCls} w-56`}
+            value={state.modelKey} onChange={e => set({ modelKey: e.target.value as ModelKey })}>
+            {MODEL_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <p id="f-model-help" className={helpCls}>
+            {MODEL_OPTIONS.find(o => o.value === state.modelKey)?.hint}
+          </p>
+        </div>
 
         {/* 요약 + 실행 */}
         <div className="space-y-3">

@@ -12,14 +12,14 @@ export interface RunInput {
 }
 
 export interface ReportData extends Insights {
-  run: { id: string; title: string; hypothesis: string; questions: Question[] }
+  run: { id: string; title: string; hypothesis: string; model: string; questions: Question[] }
   distributions: Distributions
   validCount: number; totalCount: number
 }
 
 // 히스토리 목록 한 줄(요약). 본문/응답은 제외.
 export interface RunSummary {
-  id: string; title: string; hypothesis: string
+  id: string; title: string; hypothesis: string; model: string
   personaCount: number; status: string; createdAt: string; deletedAt: string | null
 }
 

@@ -1,8 +1,9 @@
 import type { Question } from '../survey/types'
 import type { Insights } from './synthesize'
+import { MODEL_ID_TO_LABEL } from '../llm/models'
 
 interface ReportData extends Insights {
-  run: { title: string; hypothesis: string; questions: Question[] }
+  run: { title: string; hypothesis: string; model: string; questions: Question[] }
   distributions: Record<string, Record<string, number>>
   validCount: number; totalCount: number
 }
@@ -30,7 +31,7 @@ footer{color:#888;font-size:.8rem;margin-top:40px}</style></head><body>
 <h1>${esc(data.run.title)}</h1>
 <p>가설: ${esc(data.run.hypothesis)}</p>
 <div class="warn">합성 데이터 · 방향성 탐색용 · 절대수치 신뢰 금지</div>
-<p>유효 응답 ${data.validCount}/${data.totalCount}</p>
+<p>유효 응답 ${data.validCount}/${data.totalCount} · 실행 모델: ${esc(MODEL_ID_TO_LABEL[data.run.model] ?? data.run.model)}</p>
 <h2>① 응답 분포</h2>${dists}
 <h2>② 테마·인사이트</h2><ul>${themes}</ul>
 <h2>③ 대표 인용</h2><ul>${quotes}</ul>
