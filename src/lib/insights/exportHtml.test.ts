@@ -11,7 +11,7 @@ describe('renderReportHtml', () => {
     validCount: 10, totalCount: 10,
   }
   it('is self-contained and includes guardrail, data, and source attribution', () => {
-    const html = renderReportHtml(data as any)
+    const html = renderReportHtml(data as unknown as Parameters<typeof renderReportHtml>[0])
     expect(html).toContain('<!DOCTYPE html>')
     expect(html).not.toContain('http://')   // 외부 의존 없음
     expect(html).not.toContain('https://')

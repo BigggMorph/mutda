@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { RunSummary } from '@/lib/db/store'
 import { MODEL_ID_TO_LABEL } from '@/lib/llm/models'
@@ -34,12 +35,12 @@ export default function RunList({ runs, trash }: { runs: RunSummary[]; trash: bo
       <div className="max-w-3xl mx-auto px-6 py-10 space-y-6">
         <header className="flex items-center justify-between">
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">조사 히스토리</h1>
-          <a href="/" className="text-sm font-medium bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800">+ 새 서베이</a>
+          <Link href="/" className="text-sm font-medium bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800">+ 새 서베이</Link>
         </header>
 
         <div className="flex items-center gap-2">
-          <a href="/runs" className={tabCls(!trash)}>전체</a>
-          <a href="/runs?trash=1" className={tabCls(trash)}>휴지통</a>
+          <Link href="/runs" className={tabCls(!trash)}>전체</Link>
+          <Link href="/runs?trash=1" className={tabCls(trash)}>휴지통</Link>
         </div>
 
         <input
@@ -65,7 +66,7 @@ export default function RunList({ runs, trash }: { runs: RunSummary[]; trash: bo
                 ) : (
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <a href={`/runs/${r.id}`} className="font-medium text-gray-900 hover:underline">{r.title || '(제목 없음)'}</a>
+                      <Link href={`/runs/${r.id}`} className="font-medium text-gray-900 hover:underline">{r.title || '(제목 없음)'}</Link>
                       {r.hypothesis && <p className="truncate text-sm text-gray-500">{r.hypothesis}</p>}
                       <p className="mt-1 text-xs text-gray-400">{r.personaCount}명 · {MODEL_ID_TO_LABEL[r.model] ?? r.model} · {r.status} · {formatDate(r.createdAt)}</p>
                     </div>

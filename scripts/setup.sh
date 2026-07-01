@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Mutda 로컬 셋업 — clone 후 `pnpm setup` 한 번이면 의존성/파이썬/환경파일까지 준비된다. (macOS · Linux)
+# Mutda 로컬 셋업 — clone 후 `pnpm run setup` 한 번이면 의존성/파이썬/환경파일까지 준비된다. (macOS · Linux)
+# 주의: `setup`은 pnpm 내장 명령과 겹치므로 반드시 `pnpm run setup`으로 실행한다.
 set -euo pipefail
 cd "$(dirname "$0")/.."   # 레포 루트
 
@@ -20,7 +21,7 @@ pnpm install
 echo "▶ Python 인제스트용 가상환경"
 [ -d .venv ] || python3 -m venv .venv
 .venv/bin/pip install -q --upgrade pip
-.venv/bin/pip install -q -r scripts/ingest/requirements.txt
+.venv/bin/pip install -q -r scripts/ingest/requirements-dev.txt   # 런타임 + pytest
 
 echo "▶ 환경변수 파일(.env.local)"
 if [ -f .env.local ]; then

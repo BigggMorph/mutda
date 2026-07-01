@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { buildPersonaQuery, sampleFromRows } from './repository'
+import { buildPersonaQuery, sampleFromRows, type PersonaQuery } from './repository'
 import type { Persona } from './types'
 
 describe('buildPersonaQuery', () => {
   it('applies age range and province filters', () => {
     const calls: [string, ...unknown[]][] = []
-    const q: any = new Proxy({}, { get: () => (...args: unknown[]) => { calls.push([String(args[0])]); return q } })
+    const q = new Proxy({}, { get: () => (...args: unknown[]) => { calls.push([String(args[0])]); return q } }) as unknown as PersonaQuery
     buildPersonaQuery(q, { ageMin: 50, ageMax: 69, provinces: ['서울특별시'] })
     // gte/lte/in 호출이 일어났는지 확인
     expect(calls.length).toBeGreaterThanOrEqual(3)

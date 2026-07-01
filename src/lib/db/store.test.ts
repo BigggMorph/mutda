@@ -77,7 +77,7 @@ describe('SqliteStore history (list/rename/trash)', () => {
   it('lists non-deleted newest-first, renames, and round-trips trash', async () => {
     const { store, a, b } = await withTwoRuns()
 
-    let list = await store.listRuns()
+    const list = await store.listRuns()
     expect(list.map(r => r.id)).toContain(a)
     expect(list.map(r => r.id)).toContain(b)
     expect(list.every(r => r.deletedAt === null)).toBe(true)
