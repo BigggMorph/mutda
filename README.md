@@ -9,7 +9,7 @@
 
 > **English** — Mutda ("to ask") is a local-first research tool that runs your survey against a panel of synthetic Korean personas and returns a report of distributions, themes, representative quotes, and counterarguments. Docs are in Korean.
 
-NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)를 사용합니다.
+NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)를 사용합니다. 앱은 Next.js 16(App Router) · React 19 · TypeScript · Tailwind CSS 4 · Chart.js로 만들었습니다.
 
 ![Mutda 리포트 예시](docs/report.png)
 
@@ -45,16 +45,6 @@ pnpm dev         # http://localhost:3000
 
 페르소나 한 명당 LLM을 한 번 호출합니다. 그 사람의 서술을 시스템 프롬프트에 넣어 1인칭으로 답하게 한 뒤, 객관식은 정해진 형식으로 강제 파싱합니다. 8개씩 동시에 실행하는데, 일부가 실패해도 멈추지 않고 "유효 응답 N/M"으로 표시합니다. 객관식 분포는 로컬에서 집계하고, 주관식 답변은 LLM 한 번으로 테마와 인용, 반론을 묶습니다.
 
-## 기술 스택
-
-| 영역 | 사용 기술 |
-|---|---|
-| 프런트엔드 | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Chart.js |
-| LLM | Claude Code CLI(`claude -p`) 또는 Anthropic SDK(`@anthropic-ai/sdk`) |
-| 데이터 | SQLite(로컬 · 무설정) · Supabase / Postgres(배포) |
-| 인제스트 | Python — pandas · pyarrow · huggingface_hub |
-| 테스트 | Vitest · Testing Library · pytest |
-
 ## 프로젝트 구조
 
 ```
@@ -81,14 +71,9 @@ docs/                  배포 가이드 · 스크린샷
 
 ## 설정
 
-`pnpm run setup`이 만들어 준 `.env.local`에서 백엔드를 바꿉니다.
+로컬 기본값(SQLite · `claude -p`)은 설정이 필요 없습니다. API(Anthropic)나 Supabase로 바꾸는 방법은 [배포](#배포)와 `.env.example`의 주석에 있습니다.
 
-| 변수 | 기본 | 설명 |
-|---|---|---|
-| `LLM_BACKEND` | `cli` | `cli` = `claude -p`(키 불필요) · `api` = Anthropic API (`ANTHROPIC_API_KEY` 필요) |
-| `DB_BACKEND` | `sqlite` | `sqlite` = 로컬 `mutda.db` · `supabase` = Postgres |
-
-실행할 모델은 화면의 **실행 모델** 드롭다운에서 조사마다 고릅니다 — **빠른 탐색**(Haiku · 기본) · **정밀 분석**(Sonnet) · **최고 품질**(Opus). 어떤 모델로 돌렸는지는 리포트와 `/runs` 기록에 함께 표시됩니다. 선택지 목록과 기본값은 `src/lib/llm/models.ts` 한 곳에서 정의합니다(기본값 `claude-haiku-4-5`).
+실행할 모델은 화면의 **실행 모델** 드롭다운에서 조사마다 고릅니다 — **빠른 탐색**(Haiku · 기본) · **정밀 분석**(Sonnet) · **최고 품질**(Opus). 사용한 모델은 리포트와 `/runs` 기록에 표시되고, 선택지·기본값은 `src/lib/llm/models.ts`에서 정의합니다.
 
 ## 개발
 
