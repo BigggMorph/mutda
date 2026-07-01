@@ -1,11 +1,12 @@
 'use client'
+import Link from 'next/link'
 import DistributionChart from './DistributionChart'
 import type { Question } from '@/lib/survey/types'
 import type { Insights } from '@/lib/insights/synthesize'
 import { MODEL_ID_TO_LABEL } from '@/lib/llm/models'
 
 interface ReportData {
-  run: { title: string; hypothesis: string; model: string; questions: Question[] }
+  run: { id?: string; title: string; hypothesis: string; model: string; questions: Question[] }
   distributions: Record<string, Record<string, number>>
   validCount: number; totalCount: number
 }
@@ -14,7 +15,7 @@ export default function Report({ data }: { data: ReportData & Insights }) {
   const qById = (id: string) => data.run.questions.find(q => q.id === id)
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-8">
-      <a href="/runs" className="inline-block text-sm text-gray-500 hover:text-slate-900">← 히스토리</a>
+      <Link href="/runs" className="inline-block text-sm text-gray-500 hover:text-slate-900">← 히스토리</Link>
       <header>
         <h1 className="text-2xl font-bold">{data.run.title}</h1>
         <p className="text-gray-600">가설: {data.run.hypothesis}</p>
@@ -55,7 +56,7 @@ export default function Report({ data }: { data: ReportData & Insights }) {
         ))}
       </section>
 
-      <a className="text-blue-600 underline" href={`/api/runs/${(data as any).run.id ?? ''}/export`}>HTML로 내보내기</a>
+      <a className="text-blue-600 underline" href={`/api/runs/${data.run.id ?? ''}/export`}>HTML로 내보내기</a>
       <footer className="text-xs text-gray-400 pt-6">Persona data: NVIDIA Nemotron-Personas-Korea (CC BY 4.0)</footer>
     </div>
   )

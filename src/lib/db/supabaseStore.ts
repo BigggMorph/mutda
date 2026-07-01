@@ -1,5 +1,5 @@
 import { serverClient } from '../supabase/server'
-import { samplePersonas as sampleViaSupabase } from '../personas/repository'
+import { samplePersonas as sampleViaSupabase, type PersonaDb } from '../personas/repository'
 import type { DataStore, RunInput, ReportData, Distributions, RunSummary, ListRunsOptions } from './store'
 import type { Persona, SegmentFilter } from '../personas/types'
 import type { PersonaResponse } from '../survey/types'
@@ -9,7 +9,8 @@ export class SupabaseStore implements DataStore {
   private db = serverClient()
 
   samplePersonas(filter: SegmentFilter, n: number, seed = 42): Promise<Persona[]> {
-    return sampleViaSupabase(this.db, filter, n, seed)
+    // Supabase 빌더를 repository 의 최소 구조 타입으로 취급 (필터를 transform 뒤에 체이닝).
+    return sampleViaSupabase(this.db as unknown as PersonaDb, filter, n, seed)
   }
 
   async createRun(r: RunInput): Promise<string> {

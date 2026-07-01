@@ -11,7 +11,7 @@ export function parsePersonaResponse(
   raw: string, questions: Question[]
 ): { answers: Record<string, Answer>; valid: boolean; errors: string[] } {
   const errors: string[] = []
-  let obj: any
+  let obj: Record<string, unknown>
   try {
     obj = JSON.parse(stripFences(raw))
   } catch {
