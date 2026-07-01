@@ -21,7 +21,7 @@ pnpm install
 echo "▶ Python 인제스트용 가상환경"
 [ -d .venv ] || python3 -m venv .venv
 .venv/bin/pip install -q --upgrade pip
-.venv/bin/pip install -q -r scripts/ingest/requirements.txt
+.venv/bin/pip install -q -r scripts/ingest/requirements-dev.txt   # 런타임 + pytest
 
 echo "▶ 환경변수 파일(.env.local)"
 if [ -f .env.local ]; then
