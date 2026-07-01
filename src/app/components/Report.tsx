@@ -2,9 +2,10 @@
 import DistributionChart from './DistributionChart'
 import type { Question } from '@/lib/survey/types'
 import type { Insights } from '@/lib/insights/synthesize'
+import { MODEL_ID_TO_LABEL } from '@/lib/llm/models'
 
 interface ReportData {
-  run: { title: string; hypothesis: string; questions: Question[] }
+  run: { title: string; hypothesis: string; model: string; questions: Question[] }
   distributions: Record<string, Record<string, number>>
   validCount: number; totalCount: number
 }
@@ -18,7 +19,7 @@ export default function Report({ data }: { data: ReportData & Insights }) {
         <h1 className="text-2xl font-bold">{data.run.title}</h1>
         <p className="text-gray-600">가설: {data.run.hypothesis}</p>
         <p className="text-xs text-amber-600 mt-1">합성 데이터 · 방향성 탐색용 · 절대수치 신뢰 금지</p>
-        <p className="text-xs text-gray-500">유효 응답 {data.validCount}/{data.totalCount}</p>
+        <p className="text-xs text-gray-500">유효 응답 {data.validCount}/{data.totalCount} · 실행 모델: {MODEL_ID_TO_LABEL[data.run.model] ?? data.run.model}</p>
       </header>
 
       <section className="space-y-6">

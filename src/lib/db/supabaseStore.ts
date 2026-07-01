@@ -52,7 +52,7 @@ export class SupabaseStore implements DataStore {
 
   async listRuns(opts: ListRunsOptions = {}): Promise<RunSummary[]> {
     let q = this.db.from('runs')
-      .select('id,title,hypothesis,persona_count,status,created_at,deleted_at')
+      .select('id,title,hypothesis,model,persona_count,status,created_at,deleted_at')
       .order('created_at', { ascending: false })
       .limit(opts.limit ?? 200)
     q = opts.trashOnly ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null)
@@ -60,7 +60,7 @@ export class SupabaseStore implements DataStore {
     if (error) throw new Error(error.message)
     return (data ?? []).map((r: Record<string, unknown>) => ({
       id: r.id as string, title: r.title as string, hypothesis: r.hypothesis as string,
-      personaCount: r.persona_count as number, status: r.status as string,
+      model: r.model as string, personaCount: r.persona_count as number, status: r.status as string,
       createdAt: r.created_at as string, deletedAt: (r.deleted_at as string) ?? null,
     }))
   }

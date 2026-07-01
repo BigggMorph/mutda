@@ -13,7 +13,7 @@ describe('formatDate', () => {
 })
 
 const run = (over: Partial<RunSummary>): RunSummary => ({
-  id: 'r', title: '부모 자서전', hypothesis: '선결제 의향', personaCount: 50,
+  id: 'r', title: '부모 자서전', hypothesis: '선결제 의향', model: 'claude-haiku-4-5', personaCount: 50,
   status: 'done', createdAt: '2026-06-29T07:31:00Z', deletedAt: null, ...over,
 })
 

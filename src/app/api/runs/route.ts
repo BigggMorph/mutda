@@ -40,6 +40,12 @@ export async function POST(req: NextRequest) {
           onProgress: (done, total) => send({ type: 'progress', phase: 'surveying', done, total }),
         })
 
+        // 페르소나 호출이 전부 실패하면(예: 선택 모델 권한 없음) "완료"로 위장되지 않게 에러로 표면화
+        if (responses.length > 0 && !responses.some(r => r.status === 'ok')) {
+          send({ type: 'error', message: '선택한 모델로 유효 응답을 얻지 못했습니다. 모델 사용 권한을 확인하세요.' })
+          return
+        }
+
         send({ type: 'progress', phase: 'saving' })
         const runId = await store.createRun({
           title: survey.title, hypothesis: survey.hypothesis, productContext: survey.productContext,

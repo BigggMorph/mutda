@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RunSummary } from '@/lib/db/store'
+import { MODEL_ID_TO_LABEL } from '@/lib/llm/models'
 import { formatDate, matchesQuery } from '@/lib/format'
 
 export default function RunList({ runs, trash }: { runs: RunSummary[]; trash: boolean }) {
@@ -66,7 +67,7 @@ export default function RunList({ runs, trash }: { runs: RunSummary[]; trash: bo
                     <div className="min-w-0">
                       <a href={`/runs/${r.id}`} className="font-medium text-gray-900 hover:underline">{r.title || '(제목 없음)'}</a>
                       {r.hypothesis && <p className="truncate text-sm text-gray-500">{r.hypothesis}</p>}
-                      <p className="mt-1 text-xs text-gray-400">{r.personaCount}명 · {r.status} · {formatDate(r.createdAt)}</p>
+                      <p className="mt-1 text-xs text-gray-400">{r.personaCount}명 · {MODEL_ID_TO_LABEL[r.model] ?? r.model} · {r.status} · {formatDate(r.createdAt)}</p>
                     </div>
                     <div className="flex shrink-0 gap-3 pt-0.5">
                       {trash ? (
