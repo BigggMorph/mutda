@@ -11,8 +11,6 @@
 
 NVIDIA의 한국인 합성 페르소나([Nemotron-Personas-Korea](https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea))를 패널로 쓰고, LLM은 [Claude Code](https://claude.com/claude-code)(`claude -p`)를 사용합니다. 앱은 Next.js 16(App Router) · React 19 · TypeScript · Tailwind CSS 4 · Chart.js로 만들었습니다.
 
-![Mutda 리포트 예시](docs/report.png)
-
 ## 배경
 
 고객 인터뷰는 가장 확실한 검증 수단이지만 비싸고 느립니다. 그래서 많은 초기 제품이 검증을 건너뜁니다. Mutda는 실제 고객을 만나기 전에 가설을 다듬고 인터뷰 질문을 점검하면서, 놓친 반론을 미리 찾아내는 보조 도구입니다. 인터뷰를 대체하지는 않습니다.
