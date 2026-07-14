@@ -29,15 +29,17 @@ export async function synthesizeInsights(
 
   const system = '너는 합성 서베이의 주관식 응답을 분석하는 리서치 애널리스트다. 반드시 유효한 JSON 하나만 출력한다.'
   const user = [
-    `[검증 가설] ${survey.hypothesis}`,
     '[주관식 응답] (괄호는 응답자 id)',
     ...answers,
+    '',
+    `[검증 가설] ${survey.hypothesis}`,
     '',
     '다음 JSON 스키마로 분석 결과를 출력:',
     '{"themes":[{"theme":string,"frequency":number,"summary":string}],',
     ' "quotes":[{"theme":string,"quote":string,"personaId":string}],',
     ' "counterarguments":[{"point":string,"quotes":string[]}]}',
     'themes는 빈도순. counterarguments는 가설에 반대·회의적인 응답만 모은다.',
+    'themes와 quotes는 가설을 참고하지 말고 응답만 보고 도출한다. 가설은 counterarguments 판정에만 사용한다.',
   ].join('\n')
 
   try {

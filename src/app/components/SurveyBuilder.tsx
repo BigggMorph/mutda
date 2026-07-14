@@ -178,7 +178,7 @@ export default function SurveyBuilder() {
             <label htmlFor="f-hyp" className={labelCls}>검증할 가설</label>
             <textarea id="f-hyp" rows={2} className={fieldCls} placeholder="한 문장으로"
               value={state.hypothesis} onChange={e => set({ hypothesis: e.target.value })} />
-            <p className={helpCls}>이 서베이로 확인하려는 한 문장. 예: 60대는 부모의 인생 이야기를 책으로 남기는 데 돈을 낼 의향이 있다.</p>
+            <p className={helpCls}>이 서베이로 확인하려는 한 문장. 예: 60대는 부모의 인생 이야기를 책으로 남기는 데 돈을 낼 의향이 있다. 응답자 페르소나에게는 보이지 않고, 리포트 대조와 반론 추출에만 쓰여요.</p>
           </div>
           <div>
             <label htmlFor="f-ctx" className={labelCls}>제품 맥락</label>

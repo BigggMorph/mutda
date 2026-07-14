@@ -42,6 +42,8 @@ export interface PersonaQuery
   lte(column: string, value: number): PersonaQuery
   eq(column: string, value: string): PersonaQuery
   in(column: string, values: string[]): PersonaQuery
+  // supabase-js PostgrestTransformBuilder.order 의 부분집합 (실제 빌더를 이 최소 타입으로 캐스팅)
+  order(column: string, options?: { ascending?: boolean }): PersonaQuery
 }
 
 export interface PersonaDb {
@@ -73,6 +75,8 @@ export async function samplePersonas(db: PersonaDb, filter: SegmentFilter, n: nu
     'id,age,sex,province,district,occupation,marital_status,family_type,persona_concise,persona_full'
   ).limit(2000)
   q = buildPersonaQuery(q, filter)
+  // 같은 seed라도 입력 순서·후보 집합이 다르면 다른 표본이 되므로 id로 고정.
+  q = q.order('id')
   const { data, error } = await q
   if (error) throw new Error(`persona query failed: ${error.message}`)
   return sampleFromRows((data ?? []).map(mapRow), n, seed)
