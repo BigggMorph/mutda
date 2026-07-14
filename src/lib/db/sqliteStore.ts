@@ -60,7 +60,7 @@ export class SqliteStore implements DataStore {
     if (filter.occupations?.length) { where.push(`occupation in (${filter.occupations.map(() => '?').join(',')})`); args.push(...filter.occupations) }
     if (filter.maritalStatuses?.length) { where.push(`marital_status in (${filter.maritalStatuses.map(() => '?').join(',')})`); args.push(...filter.maritalStatuses) }
     const sql = `select id, age, sex, province, district, occupation, marital_status, family_type, persona_concise, persona_full
-      from personas ${where.length ? 'where ' + where.join(' and ') : ''} limit 2000`
+      from personas ${where.length ? 'where ' + where.join(' and ') : ''} order by id limit 2000`
     const rows = this.db.prepare(sql).all(...args) as Record<string, unknown>[]
     const mapped: Persona[] = rows.map(r => ({
       id: r.id as string, age: r.age as number, sex: r.sex as string, province: r.province as string,

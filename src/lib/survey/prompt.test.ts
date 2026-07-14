@@ -30,7 +30,13 @@ describe('buildPersonaPrompt', () => {
     expect(user).toContain('q1'); expect(user).toContain('q2'); expect(user).toContain('q3')
     expect(user).toContain('1') // likert 범위
     expect(user).toContain('예') // single 옵션
-    expect(user).toContain(survey.hypothesis)
+  })
+  it('never exposes the hypothesis to the persona (blind)', () => {
+    // 가설이 노출되면 요구특성으로 응답이 가설 방향으로 유도되므로 블라인드 유지
+    const { system, user } = buildPersonaPrompt(persona, survey)
+    expect(user).not.toContain(survey.hypothesis)
+    expect(system).not.toContain(survey.hypothesis)
+    expect(user).toContain(survey.productContext) // 제품 맥락은 유지
   })
   it('licenses criticism and admitting uncertainty in system', () => {
     const { system } = buildPersonaPrompt(persona, survey)

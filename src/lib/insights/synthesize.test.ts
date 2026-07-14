@@ -22,6 +22,7 @@ describe('synthesizeInsights', () => {
     const llm: LlmClient = { complete: vi.fn(async ({ user }) => {
       expect(user).toContain('부모 자서전에 선결제') // 가설 포함
       expect(user).toContain('비용이 비싸')           // 응답 포함
+      expect(user).toContain('counterarguments 판정에만') // 지시 분리 고정
       return payload
     }) }
     const out = await synthesizeInsights(survey, responses, llm)

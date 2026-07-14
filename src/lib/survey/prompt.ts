@@ -37,9 +37,11 @@ export function buildPersonaPrompt(persona: Persona, survey: Survey): { system: 
     q => `- ${q.id} (${q.type}): ${q.text}\n  형식: ${answerFormat(q)}`
   ).join('\n')
 
+  // 가설(survey.hypothesis)은 페르소나에게 절대 노출하지 않는다(블라인드).
+  // 노출 시 요구특성(demand characteristics)으로 응답이 가설 방향으로 유도됨.
+  // 가설은 리포트 표기와 반론 추출(insights/synthesize)에서만 사용한다.
   const user = [
     `[제품 맥락] ${survey.productContext}`,
-    `[검증 가설] ${survey.hypothesis}`,
     '',
     '[질문]',
     qlines,
